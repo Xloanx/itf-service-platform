@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ITF Service Platform
 
-## Getting Started
+An enterprise-grade Service Request and Workflow Automation platform designed to digitize, streamline, and interconnect internal operations within the Industrial Training Fund (ITF).
 
-First, run the development server:
+The platform begins with ICT service request automation (helpdesk) and is architected to evolve into a unified enterprise workflow system covering HR, Finance, Procurement, and other operational units.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Key Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Centralized Service Request System (beyond traditional helpdesk)
+- Automated Routing Engine (category-based, division-aware)
+- SLA Tracking (response and resolution time monitoring)
+- Role-Based Access Control (RBAC)
+- Full Audit Trail (activity logging for compliance)
+- Scalable Multi-Department Architecture
+- API-first design for integration with existing systems (e.g., SIWES)
+- Extensible automation layer (n8n-ready)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture Philosophy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This system is designed as a **Unified Service Request Platform**, not just a ticketing tool.
 
-## Learn More
+It serves as the foundation for:
 
-To learn more about Next.js, take a look at the following resources:
+- Enterprise workflow orchestration
+- Cross-department automation
+- Real-time operational visibility
+- Data-driven decision-making
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tech Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Next.js (App Router)
+- TypeScript
+- Prisma ORM (v7)
+- PostgreSQL
+- Zod (validation)
+- Modular service architecture
 
-## Deploy on Vercel
+## Vision
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To evolve into a fully integrated digital operations backbone for ITF, enabling seamless collaboration, automation, and intelligence across all departments.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# ITF Service Engine
+
+A modular, API-first service request and workflow engine designed for enterprise environments.
+
+## Core Capabilities
+
+- Dynamic request routing (rule-based, division-aware)
+- Strict workflow state machine (status transition enforcement)
+- SLA computation and breach tracking
+- Immutable activity logging (audit-ready)
+- Multi-tenant-ready architecture (department/division abstraction)
+- Extensible event-driven design (webhook/n8n integration)
+
+## Design Principles
+
+- Separation of concerns (services, workflows, APIs)
+- Strong typing via enums (Prisma)
+- Config-driven organization structure (no hardcoding)
+- Scalable for multi-department workflows
