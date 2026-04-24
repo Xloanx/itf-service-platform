@@ -1,0 +1,253 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  STAFF
+  SERVICE_OFFICER
+  SERVICE_ADMIN
+  DIVISION_HEAD
+  SYSTEM_ADMIN
+}
+
+enum RequestStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  ESCALATED
+  REOPENED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RequestAction {
+  CREATED
+  AUTO_ASSIGNED
+  MANUALLY_ASSIGNED
+  STATUS_UPDATED
+  COMMENT_ADDED
+  RESOLVED
+  CLOSED
+  REOPENED
+  ESCALATED
+  CANCELLED
+}
+
+enum AssignmentMethod {
+  AUTO
+  MANUAL
+  SYSTEM
+}
+
+model User {
+  id           String  @id @default(cuid())
+  fullName     String
+  email        String  @unique
+  passwordHash String?
+
+  role UserRole @default(STAFF)
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  divisionId String?
+  division   Division? @relation(fields: [divisionId], references: [id])
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  requestsCreated  ServiceRequest[] @relation("Requester")
+  assignedRequests ServiceRequest[] @relation("AssignedOfficer")
+  assignments      Assignment[]     @relation("AssignedTo")
+  activities       ActivityLog[]
+  comments         Comment[]
+}
+
+model Department {
+  id       String  @id @default(cuid())
+  name     String
+  code     String  @unique
+  isActive Boolean @default(true)
+
+  divisions  Division[]
+  categories RequestCategory[]
+  users      User[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Division {
+  id   String @id @default(cuid())
+  name String
+  code String @unique
+
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+
+  isActive Boolean @default(true)
+
+  users        User[]
+  categories   RequestCategory[]
+  routingRules RoutingRule[]
+
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  serviceRequests ServiceRequest[]
+}
+
+model RequestCategory {
+  id          String  @id @default(cuid())
+  name        String
+  code        String  @unique
+  description String?
+
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+
+  divisionId String?
+  division   Division? @relation(fields: [divisionId], references: [id])
+
+  defaultPriority Priority @default(MEDIUM)
+
+  isActive Boolean @default(true)
+
+  requests     ServiceRequest[]
+  routingRules RoutingRule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ServiceRequest {
+  id          String @id @default(cuid())
+  title       String
+  description String
+
+  requesterId String
+  requester   User   @relation("Requester", fields: [requesterId], references: [id])
+
+  categoryId String
+  category   RequestCategory @relation(fields: [categoryId], references: [id])
+
+  status   RequestStatus @default(OPEN)
+  priority Priority      @default(MEDIUM)
+
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedOfficer", fields: [assignedToId], references: [id])
+
+  assignedDivisionId String?
+  assignedDivision   Division? @relation(fields: [assignedDivisionId], references: [id])
+
+  responseDueAt   DateTime?
+  resolutionDueAt DateTime?
+
+  firstRespondedAt DateTime?
+  resolvedAt       DateTime?
+  closedAt         DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assignments Assignment[]
+  activities  ActivityLog[]
+  comments    Comment[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([requesterId])
+  @@index([assignedToId])
+  @@index([categoryId])
+}
+
+model RoutingRule {
+  id String @id @default(cuid())
+
+  categoryId String
+  category   RequestCategory @relation(fields: [categoryId], references: [id])
+
+  divisionId String
+  division   Division @relation(fields: [divisionId], references: [id])
+
+  autoAssign Boolean @default(true)
+  isActive   Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([categoryId, divisionId])
+}
+
+model Assignment {
+  id String @id @default(cuid())
+
+  requestId String
+  request   ServiceRequest @relation(fields: [requestId], references: [id])
+
+  assignedToId String
+  assignedTo   User   @relation("AssignedTo", fields: [assignedToId], references: [id])
+
+  assignedById String?
+  method       AssignmentMethod @default(AUTO)
+
+  createdAt DateTime @default(now())
+
+  @@index([requestId])
+  @@index([assignedToId])
+}
+
+model ActivityLog {
+  id String @id @default(cuid())
+
+  requestId String
+  request   ServiceRequest @relation(fields: [requestId], references: [id])
+
+  actorId String?
+  actor   User?   @relation(fields: [actorId], references: [id])
+
+  action   RequestAction
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([requestId])
+  @@index([actorId])
+  @@index([action])
+}
+
+model Comment {
+  id String @id @default(cuid())
+
+  requestId String
+  request   ServiceRequest @relation(fields: [requestId], references: [id])
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  message String
+
+  createdAt DateTime @default(now())
+
+  @@index([requestId])
+  @@index([authorId])
+}
